@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Musique — Lecteur</title>
+<link rel="canonical" href="https://filedn.eu/llN3kr5vmyEBPIWCwFj3O6h/">
+<link rel="icon" href="https://filedn.eu/llN3kr5vmyEBPIWCwFj3O6h/Site_Web/favicondepascal.png" type="image/png">
+<link rel="icon" href="https://filedn.eu/llN3kr5vmyEBPIWCwFj3O6h/Site_Web/favicondepascal.ico" type="image/x-icon">
+<link rel="stylesheet" href="https://filedn.eu/llN3kr5vmyEBPIWCwFj3O6h/Site_Web/style.css" onerror="this.remove()">
+<link rel="stylesheet" href="https://filedn.eu/llN3kr5vmyEBPIWCwFj3O6h/Site_Web/basedusite.css" onerror="this.remove()">
+<!-- script.js distant EXCLU (audit pre-flight §4: MutationObserver non borne, innerHTML destructeur, ecrase document.title) -->
+<style>
+:root{--bg:#fff;--fg:#111;--accent:#e63946;--accent2:#ffd400;--accent3:#1d4ed8;--card:#fafafa;--border:#000;--page-font:'Special Elite',Georgia,serif}
+[data-theme="dark"]{--bg:#0a0a0a;--fg:#f5f5f5;--card:#171717;--border:#fff}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--fg);font-family:var(--page-font);min-height:100%}
+body{background-image:var(--page-pattern);background-attachment:fixed}
+img,video{max-width:100%;display:block}
+a{color:inherit}
+
+/* === TRIPLE LOCK CENTRAGE MENUS (couche CSS inline) === */
+body > nav.main-menu,
+body > nav.social-menu,
+body > header.toolbar{
+  display:flex !important;
+  justify-content:center !important;
+  align-items:center !important;
+  margin:0 auto !important;
+  width:100% !important;
+  float:none !important;
+  text-align:center !important;
+  box-sizing:border-box !important;
+  position:static !important;
+}
+body > nav.main-menu ul,
+body > nav.social-menu ul{
+  display:flex !important;
+  justify-content:center !important;
+  align-items:center !important;
+  flex-wrap:wrap !important;
+  margin:0 auto !important;
+  padding:8px 12px !important;
+  list-style:none !important;
+  gap:6px !important;
+  width:100% !important;
+  max-width:1200px !important;
+}
+body > nav.main-menu{background:#000;border-bottom:3px solid var(--accent2)}
+body > nav.social-menu{background:linear-gradient(90deg,#1d4ed8,#000);border-bottom:3px solid var(--accent)}
+body > nav.main-menu li,
+body > nav.social-menu li{margin:0 !important;padding:0 !important;list-style:none !important}
+body > nav.main-menu a,
+body > nav.social-menu a{
+  display:inline-block;padding:7px 13px;text-decoration:none;color:#fff;
+  background:rgba(255,255,255,.08);border:2px solid var(--accent);border-radius:6px;
+  font-weight:bold;font-size:13px;transition:transform .2s,background .2s
+}
+body > nav.main-menu a:hover,
+body > nav.social-menu a:hover{background:var(--accent);transform:translateY(-2px)}
+body > nav.main-menu a.active{background:var(--accent2);color:#000;border-color:#000}
+
+body > header.toolbar{
+  background:linear-gradient(90deg,#e63946,#ffd400,#1d4ed8);
+  padding:10px 12px !important;gap:10px;flex-wrap:wrap !important
+}
+.toolbar .btn{
+  display:inline-flex;align-items:center;gap:6px;padding:8px 14px;
+  border:2px solid #000;background:#fff;color:#000;font-weight:bold;
+  cursor:pointer;border-radius:6px;font-size:14px;text-decoration:none;
+  transition:transform .15s,background .2s;font-family:inherit
+}
+.toolbar .btn:hover{transform:translateY(-2px);background:var(--accent2)}
+.toolbar .btn-music{
+  background:linear-gradient(90deg,#e63946,#ffd400,#1d4ed8,#e63946);
+  background-size:300% 100%;animation:musicgrad 6s linear infinite;color:#fff;border-color:#000
+}
+.toolbar .btn-music:hover{color:#000}
+@keyframes musicgrad{0%{background-position:0% 50%}100%{background-position:100% 50%}}
+
+.page-hero{
+  margin:24px auto;padding:28px 22px;border-radius:14px;color:#fff;
+  text-align:center;max-width:1200px;border:3px solid #000;
+  background:var(--hero-bg, linear-gradient(135deg,#e63946,#ffd400,#1d4ed8));
+  box-shadow:6px 6px 0 #000
+}
+.page-hero h1{margin:0;font-size:2.1em;letter-spacing:1px;text-shadow:2px 2px 0 #000}
+.page-hero p{margin:10px 0 0;max-width:780px;margin-left:auto;margin-right:auto;text-shadow:1px 1px 0 #000}
+
+.breadcrumb{max-width:1200px;margin:8px auto;padding:0 16px;font-size:13px;color:var(--fg)}
+.breadcrumb a{color:var(--fg);text-decoration:underline}
+.breadcrumb .sep{padding:0 6px;color:var(--accent);font-weight:bold}
+
+main{max-width:1200px;margin:0 auto;padding:14px 16px 48px}
+.intro{margin:0 auto 18px;max-width:920px;background:var(--card);padding:14px 18px;border:2px solid var(--border);border-left:6px solid var(--accent);border-radius:0 8px 8px 0;color:var(--fg)}
+
+/* Tuiles (hub) */
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:18px}
+.tile{
+  position:relative;display:block;text-decoration:none;color:#fff;
+  background:var(--tile-bg,#000);min-height:180px;
+  border:3px solid #000;padding:14px;text-align:center;font-weight:bold;
+  overflow:hidden;transition:transform .25s,box-shadow .25s
+}
+.tile:hover{transform:translateY(-4px);box-shadow:0 6px 0 #000}
+.tile-thumb{display:block;width:100%;height:110px;object-fit:cover;margin:0 auto 8px;background:#000;border:2px solid #000;border-radius:4px}
+.tile-title{display:block;font-size:1.1em;text-shadow:1px 1px 0 #000}
+.tile-sub{display:block;font-size:.85em;margin-top:4px;text-shadow:1px 1px 0 #000;opacity:.95}
+
+/* Formes variees pour tuiles */
+.shape-0{border-radius:6px}
+.shape-1{border-radius:24px}
+.shape-2{clip-path:circle(50% at 50% 50%);border-radius:50%;aspect-ratio:1/1}
+.shape-3{clip-path:polygon(25% 6%,75% 6%,98% 50%,75% 94%,25% 94%,2% 50%);aspect-ratio:1/1}
+.shape-4{clip-path:polygon(50% 4%,96% 50%,50% 96%,4% 50%);aspect-ratio:1/1}
+.shape-5{clip-path:polygon(15% 0,85% 0,100% 100%,0 100%)}
+.shape-6{border-radius:2px}
+
+/* Grille media */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
+.media{background:var(--card);border:2px solid #000;padding:8px;display:flex;flex-direction:column;align-items:center;border-radius:6px;transition:transform .2s}
+.media:hover{transform:translateY(-3px);box-shadow:3px 3px 0 var(--accent)}
+.media img{cursor:zoom-in;max-height:200px;width:auto;object-fit:contain;background:#fff;border:1px solid #ccc}
+.media .fname{word-break:break-all;font-size:12px;margin-top:6px;text-align:center;color:var(--fg)}
+.media .fsize{font-size:11px;color:var(--accent);font-weight:bold}
+
+/* Audio */
+.audio-list{display:flex;flex-direction:column;gap:12px;max-width:720px;margin:0 auto}
+.audio-item{background:var(--card);border:2px solid #000;padding:10px 14px;border-radius:6px}
+.audio-item h3{margin:0 0 8px;font-size:1em;color:var(--accent)}
+.audio-item audio{width:100%}
+
+/* Pagination */
+.pagination{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin:24px 0}
+.pagination a,.pagination span{
+  display:inline-block;padding:8px 14px;border:2px solid #000;
+  text-decoration:none;color:var(--fg);background:var(--card);font-weight:bold;border-radius:4px
+}
+.pagination a:hover{background:var(--accent);color:#fff}
+.pagination .current{background:var(--accent);color:#fff;cursor:default;border-color:var(--accent)}
+.pagination .disabled{opacity:.4;cursor:not-allowed;pointer-events:none}
+
+/* Lightbox */
+.lightbox{position:fixed;inset:0;background:rgba(0,0,0,.94);z-index:9999;display:none;align-items:center;justify-content:center}
+.lightbox[data-open="1"]{display:flex}
+.lightbox .lb-img{max-width:90vw;max-height:80vh;border:3px solid #fff;background:#000;cursor:default}
+.lightbox .lb-close,.lightbox .lb-prev,.lightbox .lb-next{
+  position:absolute;background:#000;color:#fff;border:2px solid #fff;
+  font-size:22px;width:48px;height:48px;cursor:pointer;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-family:inherit
+}
+.lightbox .lb-close{top:16px;right:16px}
+.lightbox .lb-prev{left:16px;top:50%;transform:translateY(-50%)}
+.lightbox .lb-next{right:16px;top:50%;transform:translateY(-50%)}
+.lightbox .lb-meta{position:absolute;bottom:20px;color:#fff;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.7);padding:6px 14px;border:1px solid #fff;font-size:13px;max-width:80vw;text-align:center}
+
+footer.site-footer{max-width:1200px;margin:30px auto 20px;padding:16px;border-top:3px solid var(--accent);text-align:center;font-size:13px;color:var(--fg)}
+footer.site-footer .marks{display:inline-flex;gap:8px;margin-top:8px}
+footer.site-footer .marks span{width:14px;height:14px;display:inline-block;border:2px solid #000}
+@media (max-width:600px){
+  .page-hero h1{font-size:1.4em}
+  body > nav.main-menu a,body > nav.social-menu a{font-size:12px;padding:6px 10px}
+  .toolbar .btn{font-size:12px;padding:6px 10px}
+}
+:root{--hero-bg:linear-gradient(45deg,#ffd400,#e63946,#000,#1d4ed8);--page-pattern:radial-gradient(circle at 10% 90%,rgba(29,78,216,.25) 0,transparent 40%),radial-gradient(circle at 90% 10%,rgba(255,212,0,.25) 0,transparent 40%)}
+</style>
+
+    <script src="https://filedn.eu/llN3kr5vmyEBPIWCwFj3O6h/Site_Web/script.js" defer></script>
+    <script src="https://filedn.eu/llN3kr5vmyEBPIWCwFj3O6h/Site_Web/menu.js" defer></script>
+</head>
+<body data-theme="light">
+<nav class="main-menu" style="display:flex;justify-content:center;align-items:center;margin:0 auto;width:100%;box-sizing:border-box;float:none;flex-wrap:wrap;"><ul style="display:flex;justify-content:center;align-items:center;flex-wrap:wrap;margin:0 auto;padding:8px 12px;list-style:none;gap:6px;width:100%;max-width:1200px;"><li><a class="active" href="https://filedn.eu/llN3kr5vmyEBPIWCwFj3O6h/index.html" target="_blank" rel="noopener">Accueil</a></li>
+<li><a href="https://filedn.eu/llN3kr5vmyEBPIWCwFj3O6h/proget/index.html" target="_blank" rel="noopener">Menu Rapide</a></li>
+<li><a href="https://filedn.eu/llN3kr5vmyEBPIWCwFj3O6h/sitealeatoire/index.html" target="_blank" rel="noopener">Aleatoire</a></li>
+<li><a href="https://filedn.eu/llN3kr5vmyEBPIWCwFj3O6h/Les_Bannieres_De_Pascal/index.html" target="_blank" rel="noopener">Mes Bannieres</a></li>
+<li><a href="https://filedn.eu/llN3kr5vmyEBPIWCwFj3O6h/Musique_Finale_Pascal/index.html" target="_blank" rel="noopener">Musique Pascal</a></li>
+<li><a href="https://filedn.eu/llN3kr5vmyEBPIWCwFj3O6h/menusociaux/index.html" target="_blank" rel="noopener">Menu Sociaux</a></li>
+<li><a href="https://filedn.eu/llN3kr5vmyEBPIWCwFj3O6h/Mes-videos-Arts/index.html" target="_blank" rel="noopener">Mon Arts</a></li>
+<li><a href="https://filedn.eu/llN3kr5vmyEBPIWCwFj3O6h/Video_En_Ligne/index.html" target="_blank" rel="noopener">Video en ligne</a></li>
+<li><a href="https://filedn.eu/llN3kr5vmyEBPIWCwFj3O6h/clipenligne/index.html" target="_blank" rel="noopener">Clips Video</a></li>
+<li><a href="https://filedn.eu/llN3kr5vmyEBPIWCwFj3O6h/HTML5Sticky/index.html" target="_blank" rel="noopener">Folie De Pascal</a></li>
+<li><a href="https://filedn.eu/llN3kr5vmyEBPIWCwFj3O6h/Optical_Full_Life/index.htm" target="_blank" rel="noopener">Illution Optique</a></li></ul></nav>
+<nav class="social-menu" style="display:flex;justify-content:center;align-items:center;margin:0 auto;width:100%;box-sizing:border-box;float:none;flex-wrap:wrap;"><ul style="display:flex;justify-content:center;align-items:center;flex-wrap:wrap;margin:0 auto;padding:8px 12px;list-style:none;gap:6px;width:100%;max-width:1200px;"><li><a href="https://fr.pinterest.com/pascal509/mes-tableaux-tous-genre/" target="_blank" rel="noopener">Pinterest</a></li>
+<li><a href="https://www.flickr.com/photos/delfossepascal" target="_blank" rel="noopener">Flickr</a></li>
+<li><a href="https://www.tumblr.com/lestoilesdepascal" target="_blank" rel="noopener">Tumblr</a></li>
+<li><a href="https://x.com/PascalDelfossee" target="_blank" rel="noopener">X</a></li>
+<li><a href="https://www.youtube.com/c/DelfossePascal" target="_blank" rel="noopener">YouTube</a></li></ul></nav>
+<header class="toolbar" style="display:flex;justify-content:center;align-items:center;margin:0 auto;width:100%;box-sizing:border-box;float:none;flex-wrap:wrap;"><button class="btn btn-music" type="button" data-action="music" data-music-url="index.html">♪ Musique</button><button class="btn" type="button" data-action="font">Police : Calligraphique</button><a class="btn" href="../index.html">⌂ Accueil</a><button class="btn" type="button" data-action="theme">Mode sombre</button></header>
+<div class="breadcrumb"><a href="https://filedn.eu/llN3kr5vmyEBPIWCwFj3O6h/index.html">Accueil</a><span class="sep">›</span><span>Musique</span></div>
+<main><section class="page-hero"><h1>Musique</h1><p>7 pistes audio. Lecteur HTML5 natif.</p></section><section class="intro"><p>Cette page s'ouvre dans une fenetre separee (480×380) depuis le bouton <strong>♪ Musique</strong>. L'audio continue pendant la navigation dans la fenetre principale.</p></section><section class="audio-list"><div class="audio-item"><h3>Musique (1).mp3 <span style="font-weight:normal;color:var(--fg);opacity:.7">— 739.6 Ko</span></h3><audio controls preload="none" src="Musique%20%281%29.mp3"></audio></div><div class="audio-item"><h3>Musique (2).mp3 <span style="font-weight:normal;color:var(--fg);opacity:.7">— 8.43 Mo</span></h3><audio controls preload="none" src="Musique%20%282%29.mp3"></audio></div><div class="audio-item"><h3>Musique (3).mp3 <span style="font-weight:normal;color:var(--fg);opacity:.7">— 7.70 Mo</span></h3><audio controls preload="none" src="Musique%20%283%29.mp3"></audio></div><div class="audio-item"><h3>Musique (4).mp3 <span style="font-weight:normal;color:var(--fg);opacity:.7">— 4.30 Mo</span></h3><audio controls preload="none" src="Musique%20%284%29.mp3"></audio></div><div class="audio-item"><h3>Musique (5).mp3 <span style="font-weight:normal;color:var(--fg);opacity:.7">— 10.76 Mo</span></h3><audio controls preload="none" src="Musique%20%285%29.mp3"></audio></div><div class="audio-item"><h3>Musique (6).mp3 <span style="font-weight:normal;color:var(--fg);opacity:.7">— 2.19 Mo</span></h3><audio controls preload="none" src="Musique%20%286%29.mp3"></audio></div><div class="audio-item"><h3>Musique (7).mp3 <span style="font-weight:normal;color:var(--fg);opacity:.7">— 14.61 Mo</span></h3><audio controls preload="none" src="Musique%20%287%29.mp3"></audio></div></section></main>
+<footer class="site-footer">Site genere hors-ligne — fonctionne en file:// — © Pascal Delfosse.<br><span class="marks"><span style="background:#e63946"></span><span style="background:#ffd400"></span><span style="background:#1d4ed8"></span><span style="background:#000"></span><span style="background:#fff"></span></span></footer>
+
+<script>
+(function(){
+  'use strict';
+  function setStyle(el, styles){
+    if(!el) return;
+    for(var k in styles){ el.style.setProperty(k, styles[k], 'important'); }
+  }
+  function safe(fn){ try{ return fn(); }catch(_){ return null; } }
+  function lsGet(k){ return safe(function(){ return localStorage.getItem(k); }); }
+  function lsSet(k,v){ safe(function(){ localStorage.setItem(k,v); }); }
+  var FONTS = [
+    {name:"Calligraphique", css:"'Special Elite',Georgia,serif"},
+    {name:"Courier",        css:"'Courier New',Courier,monospace"},
+    {name:"Georgia",        css:"Georgia,'Times New Roman',serif"},
+    {name:"Trebuchet",      css:"'Trebuchet MS',sans-serif"},
+    {name:"Verdana",        css:"Verdana,Geneva,sans-serif"}
+  ];
+  function applyFont(idx){
+    var f = FONTS[((idx % FONTS.length) + FONTS.length) % FONTS.length];
+    document.documentElement.style.setProperty('--page-font', f.css);
+    var btn = document.querySelector('[data-action="font"]');
+    if(btn) btn.textContent = 'Police : ' + f.name;
+  }
+  function applyTheme(t){
+    document.documentElement.setAttribute('data-theme', t);
+    var btn = document.querySelector('[data-action="theme"]');
+    if(btn) btn.textContent = (t === 'dark') ? 'Mode clair' : 'Mode sombre';
+  }
+  var fontIdx = parseInt(lsGet('font-idx') || '0', 10);
+  if(isNaN(fontIdx)) fontIdx = 0;
+  var theme = lsGet('theme') || 'light';
+  applyTheme(theme);
+  applyFont(fontIdx);
+
+  function centerLock(){
+    var locks = [
+      ['body > nav.main-menu',   {display:'flex','justify-content':'center','align-items':'center',margin:'0 auto',width:'100%','box-sizing':'border-box','float':'none','flex-wrap':'wrap'}],
+      ['body > nav.social-menu', {display:'flex','justify-content':'center','align-items':'center',margin:'0 auto',width:'100%','box-sizing':'border-box','float':'none','flex-wrap':'wrap'}],
+      ['body > header.toolbar',  {display:'flex','justify-content':'center','align-items':'center',margin:'0 auto',width:'100%','box-sizing':'border-box','float':'none','flex-wrap':'wrap'}]
+    ];
+    for(var i=0;i<locks.length;i++){
+      setStyle(document.querySelector(locks[i][0]), locks[i][1]);
+    }
+  }
+
+  var lbList = [];
+  var lbCur = -1;
+  var lbEl = null;
+  function lbLoadData(){
+    var node = document.getElementById('lb-data');
+    if(!node) return;
+    try{ lbList = JSON.parse(node.textContent || '[]'); }catch(_){ lbList = []; }
+  }
+  function lbOpen(idx){
+    if(!lbEl) lbEl = document.getElementById('lightbox');
+    if(!lbEl || !lbList.length) return;
+    if(idx < 0) idx = lbList.length - 1;
+    if(idx >= lbList.length) idx = 0;
+    lbCur = idx;
+    var item = lbList[idx];
+    var img = lbEl.querySelector('.lb-img');
+    var meta = lbEl.querySelector('.lb-meta');
+    if(img){ img.src = item.src; img.alt = item.name; }
+    if(meta) meta.textContent = (idx+1) + ' / ' + lbList.length + ' — ' + item.name;
+    lbEl.setAttribute('data-open','1');
+  }
+  function lbClose(){ if(lbEl) lbEl.setAttribute('data-open','0'); }
+  function lbNav(d){ if(!lbList.length) return; lbOpen(lbCur + d); }
+
+  document.addEventListener('click', function(e){
+    var lbBtn = e.target.closest && e.target.closest('[data-lb-action]');
+    if(lbBtn){
+      e.preventDefault();
+      var a = lbBtn.getAttribute('data-lb-action');
+      if(a==='close') lbClose();
+      else if(a==='prev') lbNav(-1);
+      else if(a==='next') lbNav(1);
+      return;
+    }
+    var lbImg = e.target.closest && e.target.closest('[data-lb-idx]');
+    if(lbImg){
+      e.preventDefault();
+      var n = parseInt(lbImg.getAttribute('data-lb-idx'),10);
+      if(!isNaN(n)) lbOpen(n);
+      return;
+    }
+    var lbBg = e.target.closest && e.target.closest('#lightbox');
+    if(lbBg && e.target.id === 'lightbox'){ lbClose(); return; }
+    var btn = e.target.closest && e.target.closest('[data-action]');
+    if(!btn) return;
+    var act = btn.getAttribute('data-action');
+    if(act === 'music'){
+      e.preventDefault();
+      var url = btn.getAttribute('data-music-url') || 'musique/index.html';
+      window.open(url, 'lecteurMusique', 'width=480,height=380,scrollbars=yes,resizable=yes');
+    } else if(act === 'theme'){
+      e.preventDefault();
+      theme = (theme === 'dark') ? 'light' : 'dark';
+      applyTheme(theme);
+      lsSet('theme', theme);
+    } else if(act === 'font'){
+      e.preventDefault();
+      fontIdx = (fontIdx + 1) % FONTS.length;
+      applyFont(fontIdx);
+      lsSet('font-idx', String(fontIdx));
+    }
+  });
+  document.addEventListener('keydown', function(e){
+    if(!lbEl || lbEl.getAttribute('data-open') !== '1') return;
+    if(e.key === 'Escape') lbClose();
+    else if(e.key === 'ArrowLeft') lbNav(-1);
+    else if(e.key === 'ArrowRight') lbNav(1);
+  });
+  function onReady(fn){
+    if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn, {once:true});
+    else fn();
+  }
+  onReady(function(){
+    centerLock();
+    lbLoadData();
+    applyFont(fontIdx);
+    applyTheme(theme);
+  });
+})();
+</script>
+</body>
+</html>
